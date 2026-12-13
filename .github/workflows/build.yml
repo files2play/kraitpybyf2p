@@ -25,16 +25,14 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Install Android Build-Tools 34.0.0
+      - name: Setup Pre-installed Android SDK & Build-Tools 34
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "android.sdk_path = $ANDROID_HOME" >> buildozer.spec
+          echo "android.ndk_path = $ANDROID_NDK_HOME" >> buildozer.spec
+          echo "android.skip_update = True" >> buildozer.spec
 
       - name: Build APK with Buildozer
-        env:
-          ANDROIDSDK: ${{ env.ANDROID_HOME }}
-          ANDROIDNDK: ${{ env.ANDROID_NDK_HOME }}
-          ANDROIDAPI: "34"
-          ANDROIDMINAPI: "24"
         run: |
           yes | buildozer -v android debug
 
