@@ -18,14 +18,23 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Android & Buildozer Dependencies
+      - name: Install Buildozer Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
+      - name: Install Android Build-Tools 34.0.0
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Build APK with Buildozer
+        env:
+          ANDROIDSDK: ${{ env.ANDROID_HOME }}
+          ANDROIDNDK: ${{ env.ANDROID_NDK_HOME }}
+          ANDROIDAPI: "34"
+          ANDROIDMINAPI: "24"
         run: |
           yes | buildozer -v android debug
 
