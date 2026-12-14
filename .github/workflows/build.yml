@@ -38,9 +38,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ubuntu22-buildozer-${{ hashFiles('buildozer.spec') }}
+          key: ubuntu22-buildozer-v2-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ubuntu22-buildozer-
+            ubuntu22-buildozer-v2-
+
+      - name: Pre-install Clean Android SDK & Build-Tools 34.0.0
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          if [ ! -d "$SDK_DIR/tools" ]; then
+            wget -q https://google.com -O /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
+            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/tools"
+            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
+          fi
+          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null
+          "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build APK with Buildozer
         env:
@@ -55,4 +68,4 @@ jobs:
         with:
           name: KraitPy-APK
           path: bin/*.apk
-          
+
