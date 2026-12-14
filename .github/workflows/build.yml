@@ -13,50 +13,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Set up Java 17 (Fix Java 25 Conflict)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Install System Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake
-
-      - name: Install Buildozer & Cython
-        run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
-
       - name: Cache Buildozer Global Directory
         uses: actions/cache@v4
         with:
-          path: ~/.buildozer
+          path: .buildozer
           key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
             ${{ runner.os }}-buildozer-
 
-      - name: Link Pre-installed Android SDK & NDK
-        run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          ln -sfn /usr/local/lib/android/sdk/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools
-          ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest ~/.buildozer/android/platform/android-sdk/tools
-          ln -sfn /usr/local/lib/android/sdk/build-tools ~/.buildozer/android/platform/android-sdk/build-tools
-          ln -sfn /usr/local/lib/android/sdk/platforms ~/.buildozer/android/platform/android-sdk/platforms
-          ln -sfn /usr/local/lib/android/sdk/platform-tools ~/.buildozer/android/platform/android-sdk/platform-tools
-          ln -sfn /usr/local/lib/android/sdk/licenses ~/.buildozer/android/platform/android-sdk/licenses
-          if [ -d "/usr/local/lib/android/sdk/ndk/25.1.8937393" ]; then
-            ln -sfn /usr/local/lib/android/sdk/ndk/25.1.8937393 ~/.buildozer/android/platform/android-ndk-r25b
-          fi
-
-      - name: Build APK with Buildozer
-        run: buildozer -v android debug
+      - name: Build APK with Official Buildozer Action
+        uses: kivy/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
 
       - name: Upload KraitPy APK
         uses: actions/upload-artifact@v4
