@@ -5,7 +5,7 @@ package.domain = org.files2play
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json,db
 version = 1.0
-requirements = python3,kivy==2.3.0,sqlite3
+requirements = python3==3.11.9,kivy==2.3.0,sqlite3
 orientation = portrait
 fullscreen = 0
 
