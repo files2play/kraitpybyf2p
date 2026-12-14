@@ -13,10 +13,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -43,9 +43,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ubuntu22-buildozer-v4-${{ hashFiles('buildozer.spec') }}
+          key: ubuntu22-buildozer-py311-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ubuntu22-buildozer-v4-
+            ubuntu22-buildozer-py311-
 
       - name: Link Verified SDK & Tools to Buildozer
         run: |
