@@ -24,6 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Android SDK & Build-Tools 34.0.0
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'tools platform-tools platforms;android-34 build-tools;34.0.0'
+
       - name: Install System Dependencies
         run: |
           sudo apt-get update
@@ -38,28 +43,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ubuntu22-buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          key: ubuntu22-buildozer-v3-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ubuntu22-buildozer-v2-
+            ubuntu22-buildozer-v3-
 
-      - name: Pre-install Clean Android SDK & Build-Tools 34.0.0
+      - name: Link Verified SDK to Buildozer
         run: |
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_DIR/cmdline-tools"
-          if [ ! -d "$SDK_DIR/tools" ]; then
-            wget -q https://google.com -O /tmp/cmdline-tools.zip
-            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
-            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/tools"
-            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
-          fi
-          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null
-          "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p ~/.buildozer/android/platform
+          ln -sfn "$ANDROID_SDK_ROOT" ~/.buildozer/android/platform/android-sdk
 
       - name: Build APK with Buildozer
         env:
           ANDROID_NDK_HOME: ""
-          ANDROID_HOME: ""
-          ANDROID_SDK_ROOT: ""
         run: |
           buildozer -v android debug
 
@@ -68,4 +63,4 @@ jobs:
         with:
           name: KraitPy-APK
           path: bin/*.apk
-
+          
