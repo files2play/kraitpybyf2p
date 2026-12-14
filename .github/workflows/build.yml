@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
           ln -sfn /usr/local/lib/android/sdk/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest ~/.buildozer/android/platform/android-sdk/tools
           ln -sfn /usr/local/lib/android/sdk/build-tools ~/.buildozer/android/platform/android-sdk/build-tools
           ln -sfn /usr/local/lib/android/sdk/platforms ~/.buildozer/android/platform/android-sdk/platforms
           ln -sfn /usr/local/lib/android/sdk/platform-tools ~/.buildozer/android/platform/android-sdk/platform-tools
