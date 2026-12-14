@@ -115,6 +115,109 @@ try:
             if substring == "\t":
                 return super().insert_text("    ", from_undo=from_undo)
             return super().insert_text(substring, from_undo=from_undo)
+
+
+    class KraitPyAndroid(App):
+        def build(self):
+            Window.clearcolor = BG
+            self.title = "KraitPy"
+            self.state = krait.load_state()
+            self.before_fix = None
+            self.root_box = BoxLayout(orientation="vertical", padding=dp(12), spacing=dp(10))
+            self.show_home()
+            Clock.schedule_once(lambda *_: self.startup_choice(), 0.25)
+            return self.root_box
+
+        def clear_screen(self):
+            self.root_box.clear_widgets()
+
+        def header(self, title, subtitle=""):
+            box = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(58), spacing=dp(2))
+            t = Label(text=title, font_size=dp(20), bold=True, color=TEXT, halign="left", valign="middle")
+            t.bind(size=t.setter("text_size"))
+            box.add_widget(t)
+            if subtitle:
+                s = Label(text=subtitle, font_size=dp(12), color=MUTED, halign="left", valign="middle")
+                s.bind(size=s.setter("text_size"))
+                box.add_widget(s)
+            return box
+
+        def popup(self, title, body, buttons=None):
+            view = ModalView(size_hint=(0.9, None), height=dp(320), auto_dismiss=False)
+            box = BoxLayout(orientation="vertical", padding=dp(14), spacing=dp(10))
+            box.add_widget(self.header(title))
+            msg = TextInput(text=body, readonly=True, font_size=dp(14), background_color=SURFACE, foreground_color=TEXT)
+            box.add_widget(msg)
+            row = BoxLayout(spacing=dp(8), size_hint_y=None, height=dp(44))
+            for label, cb in (buttons or [("OK", None)]):
+                b = PillButton(text=label, bg=ACCENT if cb else CARD, fg=BG if cb else TEXT)
+                def _tap(_, fn=cb):
+                    view.dismiss()
+                    if fn:
+                        fn()
+                b.bind(on_release=_tap)
+                row.add_widget(b)
+            box.add_widget(row)
+            view.add_widget(box)
+            view.open()
+
+        def ask_text(self, title, default="", on_done=None):
+            view = ModalView(size_hint=(0.9, None), height=dp(210), auto_dismiss=False)
+            box = BoxLayout(orientation="vertical", padding=dp(14), spacing=dp(10))
+            box.add_widget(self.header(title))
+            inp = TextInput(text=default, multiline=False, font_size=dp(15), background_color=SURFACE, foreground_color=TEXT, cursor_color=ACCENT)
+            box.add_widget(inp)
+            row = BoxLayout(spacing=dp(8), size_hint_y=None, height=dp(44))
+            for label, ok in [("Cancel", False), ("Confirm", True)]:
+                b = PillButton(text=label, bg=ACCENT if ok else CARD, fg=BG if ok else TEXT)
+                def _go(_, is_ok=ok):
+                    val = inp.text.strip()
+                    view.dismiss()
+                    if is_ok and on_done:
+                        on_done(val)
+                b.bind(on_release=_go)
+                row.add_widget(b)
+            box.add_widget(row)
+            view.add_widget(box)
+            view.open()
+
+        def startup_choice(self):
+            self.popup("Welcome to KraitPy", "Choose how you want to start:", [
+                ("Runner Mode", self.show_home),
+                ("Learner Mode", self.start_assessment),
+            ])
+
+        def show_home(self):
+            self.clear_screen()
+            self.root_box.add_widget(self.header("KraitPy", "Python Runner · Guided Learner · Mini-Studio"))
+            for title, bg, fg, fn in [
+                ("+ New Script", ACCENT, BG, lambda: self.ask_text("New Script Name", "hello.py", self._create_script)),
+                ("Learner Mode (Guided)", ACCENT_DARK, TEXT, self.show_chapters),
+                ("Mini-Studio (SQLite & HTTP)", CARD, TEXT, self.show_studio),
+            ]:
+                b = PillButton(text=title, bg=bg, fg=fg, size_hint_y=None, height=dp(48))
+                b.bind(on_release=lambda _, f=fn: f())
+                self.root_box.add_widget(b)
+            scroll = ScrollView()
+            listing = BoxLayout(orientation="vertical", spacing=dp(8), size_hint_y=None)
+            listing.bind(minimum_height=listing.setter("height"))
+            for name in sorted(os.listdir(SCRIPT_DIR)):
+                if name.endswith(".py"):
+                    p = os.path.join(SCRIPT_DIR, name)
+                    b = PillButton(text=name, bg=SURFACE, fg=TEXT, size_hint_y=None, height=dp(44))
+                    b.bind(on_release=lambda _, path=p, n=name: self.open_editor(path, title=n, on_back=self.show_home))
+                    listing.add_widget(b)
+            scroll.add_widget(listing)
+            self.root_box.add_widget(scroll)
+
+        def _create_script(self, name):
+            if not name:
+                return
+            if not name.endswith(".py"):
+                name += ".py"
+            path = os.path.join(SCRIPT_DIR, name)
+            if not os.path.exists(path):
+                fang_pad.write_lines(path, ["print('Hello, KraitPy!')"])
             self.open_editor(path, title=name, on_back=self.show_home)
 
         def open_editor(self, path, title=None, on_back=None, on_submit=None):
@@ -482,4 +585,4 @@ try:
     if __name__ == "__main__":
         KraitPyAndroid().run()
 except Exception:
-    _show_fatal(_tb.format_exc())
+    _show_fatal(traceback.format_exc())
