@@ -25,14 +25,16 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Fix SDK & Aidl Path Directly for Buildozer
+      - name: Link Complete Android SDK & Tools for Buildozer
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          mkdir -p ~/.buildozer/android/platform/android-sdk
+          mkdir -p ~/.buildozer/android/platform/android-sdk/licenses
+          cp -r $ANDROID_HOME/licenses/* ~/.buildozer/android/platform/android-sdk/licenses/
+          ln -sfn $ANDROID_HOME/cmdline-tools/latest ~/.buildozer/android/platform/android-sdk/tools
           ln -sfn $ANDROID_HOME/build-tools ~/.buildozer/android/platform/android-sdk/build-tools
           ln -sfn $ANDROID_HOME/platforms ~/.buildozer/android/platform/android-sdk/platforms
           ln -sfn $ANDROID_HOME/platform-tools ~/.buildozer/android/platform/android-sdk/platform-tools
-          ls -la ~/.buildozer/android/platform/android-sdk/build-tools/34.0.0/aidl
+          ls -la ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
 
       - name: Build APK with Buildozer
         run: |
@@ -42,5 +44,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: KraitPy-APK
-          path: bin/*.apk
-          
+          path: bin/*.app
