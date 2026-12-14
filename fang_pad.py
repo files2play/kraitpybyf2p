@@ -7,15 +7,22 @@ Part 2 of 4. Used by krait.py through two functions:
 Nothing you type is ever auto-corrected.
 """
 import builtins
-import curses
+try:
+    import curses
+    _KEY_ENTER = _KEY_ENTER
+    _KEY_BACKSPACE = _KEY_BACKSPACE
+except ImportError:
+    curses = None
+    _KEY_ENTER = 10
+    _KEY_BACKSPACE = 127
 import keyword
 import os
 import re
 
 WINDOW = 10
 SYMBOLS = ["Tab", "()", "[]", '""', ":", "="]
-ENTER_KEYS = ("\n", "\r", curses.KEY_ENTER)
-BACK_KEYS = ("\x7f", "\b", curses.KEY_BACKSPACE)
+ENTER_KEYS = ("\n", "\r", _KEY_ENTER)
+BACK_KEYS = ("\x7f", "\b", _KEY_BACKSPACE)
 WORD = re.compile(r"\b[A-Za-z_]\w*")
 PAIRS = {"(": ")", "[": "]", "{": "}"}
 BLOCKS = ("if", "elif", "else", "for", "while", "def", "class",

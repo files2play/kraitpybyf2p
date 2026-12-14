@@ -9,7 +9,14 @@ Hooks used by the other parts (each is picked up automatically if present):
     venom_path.start(ui, state, save)      -> opens the learning journey
     pit_forge.open_studio(ui, state)       -> opens the mini-studio
 """
-import curses
+try:
+    import curses
+    _KEY_ENTER = _KEY_ENTER
+    _KEY_BACKSPACE = _KEY_BACKSPACE
+except ImportError:
+    curses = None
+    _KEY_ENTER = 10
+    _KEY_BACKSPACE = 127
 import importlib
 import json
 import locale
@@ -25,8 +32,8 @@ STATE_FILE = os.path.join(APP_DIR, ".kraitpy_state.json")
 SCRIPT_DIR = os.path.join(APP_DIR, "scripts")
 NAV = ["Check", "Run", "Modes", "Exit"]
 MODES = {"runner": "Runner Mode", "learner": "Learner Mode"}
-ENTER_KEYS = ("\n", "\r", curses.KEY_ENTER)
-BACK_KEYS = ("\x7f", "\b", curses.KEY_BACKSPACE)
+ENTER_KEYS = ("\n", "\r", _KEY_ENTER)
+BACK_KEYS = ("\x7f", "\b", _KEY_BACKSPACE)
 
 # Runs the user's script in a child process and saves a small error report,
 # so input() prompts stay visible and no raw traceback reaches the screen.

@@ -30,7 +30,14 @@ The expected output is whatever "solution" prints. Keep your chapter order
 stable, because progress is remembered by position. Only add extension files
 you trust: they are ordinary Python and run on your phone.
 """
-import curses
+try:
+    import curses
+    _KEY_ENTER = _KEY_ENTER
+    _KEY_BACKSPACE = _KEY_BACKSPACE
+except ImportError:
+    curses = None
+    _KEY_ENTER = 10
+    _KEY_BACKSPACE = 127
 import json
 import os
 import runpy
@@ -47,8 +54,8 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 SCRIPT_DIR = os.path.join(APP_DIR, "scripts")
 EXT_FILE = os.path.join(APP_DIR, "chapters_ext.py")
 SAMPLE_DB = os.path.join(SCRIPT_DIR, "sample.db")
-ENTER_KEYS = ("\n", "\r", curses.KEY_ENTER)
-BACK_KEYS = ("\x7f", "\b", curses.KEY_BACKSPACE)
+ENTER_KEYS = ("\n", "\r", _KEY_ENTER)
+BACK_KEYS = ("\x7f", "\b", _KEY_BACKSPACE)
 MAX_ROWS = 50
 MAX_BYTES = 20000
 PROBLEMS = []

@@ -10,7 +10,14 @@ A chapter is a dictionary:
 The expected output of a task is whatever its solution prints.
 """
 import ast
-import curses
+try:
+    import curses
+    _KEY_ENTER = _KEY_ENTER
+    _KEY_BACKSPACE = _KEY_BACKSPACE
+except ImportError:
+    curses = None
+    _KEY_ENTER = 10
+    _KEY_BACKSPACE = 127
 import os
 import random
 import re
@@ -23,7 +30,7 @@ from krait import EXPLAIN
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 LESSON_DIR = os.path.join(APP_DIR, "lessons")
-ENTER_KEYS = ("\n", "\r", curses.KEY_ENTER)
+ENTER_KEYS = ("\n", "\r", _KEY_ENTER)
 START_AT = {1: 0, 2: 2, 3: 3}
 
 CHEERS = [
