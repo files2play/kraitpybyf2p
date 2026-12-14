@@ -27,7 +27,7 @@ jobs:
       - name: Set up Android SDK & Build-Tools 34.0.0
         uses: android-actions/setup-android@v3
         with:
-          packages: 'tools platform-tools platforms;android-34 build-tools;34.0.0'
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Install System Dependencies
         run: |
@@ -43,14 +43,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ubuntu22-buildozer-v3-${{ hashFiles('buildozer.spec') }}
+          key: ubuntu22-buildozer-v4-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ubuntu22-buildozer-v3-
+            ubuntu22-buildozer-v4-
 
-      - name: Link Verified SDK to Buildozer
+      - name: Link Verified SDK & Tools to Buildozer
         run: |
-          mkdir -p ~/.buildozer/android/platform
-          ln -sfn "$ANDROID_SDK_ROOT" ~/.buildozer/android/platform/android-sdk
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools" ~/.buildozer/android/platform/android-sdk/cmdline-tools
+          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest" ~/.buildozer/android/platform/android-sdk/tools
+          ln -sfn "$ANDROID_SDK_ROOT/build-tools" ~/.buildozer/android/platform/android-sdk/build-tools
+          ln -sfn "$ANDROID_SDK_ROOT/platforms" ~/.buildozer/android/platform/android-sdk/platforms
+          ln -sfn "$ANDROID_SDK_ROOT/platform-tools" ~/.buildozer/android/platform/android-sdk/platform-tools
+          ln -sfn "$ANDROID_SDK_ROOT/licenses" ~/.buildozer/android/platform/android-sdk/licenses
 
       - name: Build APK with Buildozer
         env:
