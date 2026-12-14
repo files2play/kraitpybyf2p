@@ -1,4 +1,4 @@
-name: Build KraitPy APK
+name: Build KraitPy Android APK
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-22.04
 
     steps:
@@ -24,48 +24,37 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK & Build-Tools 34.0.0
+      - name: Install System Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 \
+            cmake libffi-dev libssl-dev automake gettext lld patch
+
+      - name: Setup Android SDK (API 34 & Build-Tools 34.0.0)
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Install System Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-
-      - name: Install Buildozer & Exact Python Dependencies
+      - name: Install Buildozer & Cython 0.29.36
         run: |
           python -m pip install --upgrade "pip<24.1" "setuptools<70.0.0" wheel
-          pip install "cython==0.29.36" buildozer virtualenv
+          pip install buildozer==1.5.0 cython==0.29.36
 
-      - name: Cache Buildozer Global Directory
-        uses: actions/cache@v4
-        with:
-          path: ~/.buildozer
-          key: ubuntu22-buildozer-py311-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            ubuntu22-buildozer-py311-
-
-      - name: Link Verified SDK & Tools to Buildozer
+      - name: Build Debug APK
         run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools" ~/.buildozer/android/platform/android-sdk/cmdline-tools
-          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest" ~/.buildozer/android/platform/android-sdk/tools
-          ln -sfn "$ANDROID_SDK_ROOT/build-tools" ~/.buildozer/android/platform/android-sdk/build-tools
-          ln -sfn "$ANDROID_SDK_ROOT/platforms" ~/.buildozer/android/platform/android-sdk/platforms
-          ln -sfn "$ANDROID_SDK_ROOT/platform-tools" ~/.buildozer/android/platform/android-sdk/platform-tools
-          ln -sfn "$ANDROID_SDK_ROOT/licenses" ~/.buildozer/android/platform/android-sdk/licenses
+          unset ANDROID_NDK
+          unset ANDROID_NDK_HOME
+          unset ANDROID_NDK_LATEST_HOME
+          export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which javac))))
+          mkdir -p "$ANDROID_SDK_ROOT/tools"
+          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" "$ANDROID_SDK_ROOT/tools/bin"
+          yes | buildozer -v android debug
 
-      - name: Build APK with Buildozer
-        env:
-          ANDROID_NDK_HOME: ""
-        run: |
-          buildozer -v android debug
-
-      - name: Upload KraitPy APK
+      - name: Upload KraitPy APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KraitPy-APK
+          name: KraitPy-debug-apk
           path: bin/*.apk
           
